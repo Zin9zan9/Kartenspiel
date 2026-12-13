@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14532d">
+  <title>Kartenspiel</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kartenspiel">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- Startseite: Name eingeben, Raum erstellen oder beitreten -->
+  <section id="lobby" hidden>
+    <h1>♠ ♥ Kartenspiel ♣ ♦</h1>
+    <label>Dein Name
+      <input id="name" maxlength="20" autocomplete="nickname" placeholder="z.B. Christian">
+    </label>
+    <div id="lobby-new">
+      <button id="btn-create" class="primary">Neues Spiel erstellen</button>
+      <p class="hint">oder mit Code beitreten:</p>
+      <div class="row">
+        <input id="join-code" maxlength="8" placeholder="CODE" autocapitalize="characters">
+        <button id="btn-join">Beitreten</button>
+      </div>
+    </div>
+    <div id="lobby-join" hidden>
+      <button id="btn-enter" class="primary">Spiel beitreten</button>
+    </div>
+  </section>
+
+  <!-- Das Spiel -->
+  <main id="game" hidden>
+    <header>
+      <div class="room">Raum <b id="room-code"></b> <button id="btn-share" class="small">Link teilen</button></div>
+      <div id="round-info"></div>
+    </header>
+
+    <div id="scores"></div>
+
+    <section id="opponent">
+      <div id="opp-name"></div>
+      <div id="opp-cards" class="cards"></div>
+    </section>
+
+    <section id="table">
+      <div class="pile">
+        <div id="deck" class="card back"><span id="deck-count"></span></div>
+        <div class="label">Nachziehen</div>
+      </div>
+      <div class="pile discard">
+        <div id="last-play" class="cards"></div>
+        <div class="label" id="discard-label">Ablage</div>
+      </div>
+    </section>
+
+    <div id="status"></div>
+    <ul id="log"></ul>
+
+    <section id="me">
+      <div id="selection">
+        <span>Ablegen in dieser Reihenfolge:</span>
+        <div id="selection-cards" class="cards small"></div>
+        <button id="btn-play" class="primary">Ablegen</button>
+      </div>
+      <div id="hand" class="cards"></div>
+      <div class="toolbar">
+        <span id="hand-points"></span>
+        <button id="btn-sort" class="small"></button>
+        <button id="btn-close" class="danger">Zumachen</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rundenende -->
+  <div id="overlay" hidden>
+    <div class="dialog">
+      <h2 id="result-title"></h2>
+      <div id="result-hands"></div>
+      <table id="history"></table>
+      <div id="result-buttons"></div>
+    </div>
+  </div>
+
+  <div id="conn" hidden>Verbindung unterbrochen – verbinde neu …</div>
+  <div id="toast" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

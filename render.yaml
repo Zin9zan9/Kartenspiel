@@ -1,0 +1,13 @@
+# Konfiguration für Render (https://render.com) – wird beim Einrichten automatisch gelesen.
+services:
+  - type: web
+    name: kartenspiel
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true            # jeder "git push" landet automatisch online
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9

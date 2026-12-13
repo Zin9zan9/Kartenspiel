@@ -1,0 +1,329 @@
+:root {
+  --felt: #14532d;
+  --felt-light: #1c6b3b;
+  --text: #f0fdf4;
+  --muted: #a7c8b2;
+  --accent: #facc15;
+  --red: #dc2626;
+  --cw: min(10.6vw, 72px);         /* Kartenbreite: 8 Karten passen in eine Reihe */
+  --ch: calc(var(--cw) * 1.42);    /* Kartenhöhe */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(ellipse at center, var(--felt-light), var(--felt) 70%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { min-height: 100dvh; }
+
+[hidden] { display: none !important; }
+
+button {
+  font: inherit;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #e5e7eb;
+  color: #111;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--accent); font-weight: 600; }
+button.danger  { background: #ea580c; color: white; font-weight: 600; transition: background .15s; }
+button.small   { padding: 4px 10px; font-size: .85rem; }
+
+input {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 0;
+  width: 100%;
+}
+
+/* --- Lobby -------------------------------------------------------------- */
+
+#lobby {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+#lobby h1 { font-size: 1.6rem; }
+#lobby label { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+#lobby .row { display: flex; gap: 8px; }
+.hint { color: var(--muted); margin: 8px 0 0; }
+
+/* --- Spiel -------------------------------------------------------------- */
+
+#game {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 8px calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100dvh;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .9rem;
+  color: var(--muted);
+}
+header b { color: var(--text); letter-spacing: 2px; }
+
+#scores {
+  display: flex;
+  gap: 8px;
+}
+#scores .score {
+  flex: 1;
+  background: rgba(0, 0, 0, .2);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  border: 2px solid transparent;
+}
+#scores .score.turn { border-color: var(--accent); }
+#scores .offline { color: var(--muted); font-size: .8rem; }
+
+#opponent { text-align: center; }
+#opp-name { color: var(--muted); font-size: .9rem; margin-bottom: 4px; }
+
+#table {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 14px 0;
+}
+.pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pile .label { color: var(--muted); font-size: .8rem; }
+.discard .cards { min-height: var(--ch); min-width: var(--cw); }
+.discard .cards:empty {
+  border: 2px dashed rgba(255, 255, 255, .25);
+  border-radius: 8px;
+}
+
+#status {
+  text-align: center;
+  font-weight: 600;
+  min-height: 1.4em;
+}
+#status.mine { color: var(--accent); }
+
+#log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: .8rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+#me { margin-top: auto; display: flex; flex-direction: column; gap: 18px; }
+
+#selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: .85rem;
+  color: var(--muted);
+  min-height: 48px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#hand-points { color: var(--muted); font-size: .9rem; }
+
+/* --- Karten ------------------------------------------------------------- */
+
+.cards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.card {
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+  border-radius: calc(var(--cw) * .1);
+  background: white;
+  color: #111;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  user-select: none;
+  flex: none;
+  transition: transform .12s;
+}
+.card .corner {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-weight: 700;
+  font-size: calc(var(--cw) * .3);
+  line-height: 1;
+  text-align: center;
+}
+.card .pip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 20%;
+  font-size: calc(var(--cw) * .55);
+}
+.card.red { color: var(--red); }
+.card.joker .pip { font-size: calc(var(--cw) * .5); }
+.card.joker .corner { font-size: calc(var(--cw) * .18); color: #7c3aed; }
+
+.card.back {
+  background:
+    repeating-linear-gradient(45deg, #1e3a8a 0 6px, #1d4ed8 6px 12px);
+  border: 3px solid white;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.cards.small { --cw: min(8vw, 44px); }
+#opp-cards { --cw: min(7vw, 40px); }
+#opp-cards .card + .card { margin-left: calc(var(--cw) * -.45); }
+#opp-cards { gap: 0; }
+
+/* klickbare / ausgewählte Karten */
+.card.clickable { cursor: pointer; outline: 3px solid var(--accent); outline-offset: 1px; }
+.card.clickable:hover { transform: translateY(-4px); }
+#hand .card { cursor: pointer; }
+#hand .card.selected { transform: translateY(-14px); outline: 3px solid var(--accent); }
+#hand .card.new::after {
+  content: "neu";
+  position: absolute;
+  bottom: 3px;
+  right: 4px;
+  font-size: .65rem;
+  color: #059669;
+  font-weight: 700;
+}
+.card .order {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  background: var(--accent);
+  color: #111;
+  border-radius: 999px;
+  width: 20px;
+  height: 20px;
+  font-size: .75rem;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+#deck.clickable { cursor: pointer; }
+
+/* --- Rundenende ----------------------------------------------------------- */
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .6);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  z-index: 10;
+}
+.dialog {
+  background: #0f3d22;
+  border-radius: 16px;
+  padding: 18px;
+  width: min(560px, 100%);
+  max-height: 95dvh;
+  overflow: auto;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+.dialog h2 { margin: 0 0 12px; text-align: center; }
+.result-player { margin-bottom: 14px; }
+.result-player .head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.result-player .cards { justify-content: flex-start; }
+.result-player .double { color: #fca5a5; font-weight: 700; }
+
+#history { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: .9rem; }
+#history th, #history td { padding: 4px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.1); }
+#history tr.total td { font-weight: 700; border-top: 2px solid rgba(255,255,255,.3); }
+#result-buttons { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+#result-buttons p { margin: 0; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: #111;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+  max-width: 90vw;
+  z-index: 20;
+  text-align: center;
+}
+
+/* --- Bestätigen durch zweiten Klick --------------------------------------- */
+
+button.armed {
+  background: var(--red) !important;
+  color: white !important;
+  font-weight: 700;
+  animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .7); }
+  50%      { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+}
+
+/* --- Handkarten ziehen ------------------------------------------------------ */
+
+#hand .card { touch-action: none; }        /* Ziehen statt Seite scrollen */
+#hand .card.dragging {
+  z-index: 5;
+  transition: none;
+  cursor: grabbing;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, .5);
+}
+
+/* --- Verbindungsanzeige ----------------------------------------------------- */
+
+#conn {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background: var(--accent);
+  color: #111;
+  font-weight: 600;
+  text-align: center;
+  z-index: 30;
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink { 50% { opacity: .75; } }
