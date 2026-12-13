@@ -15,7 +15,11 @@ tests/             automatische Tests (Regeln + ein komplettes Bot-Spiel)
 Der Browser zeigt nur an und schickt Aktionen („ziehe vom Stapel“, „lege diese Karten ab“).
 Jeder Spieler bekommt nur seine eigene Hand zu sehen.
 
-## Schnellstart: ein Doppelklick
+## Online spielen (empfohlen)
+
+Das Spiel läuft kostenlos bei Render unter einer festen Adresse. Die Anleitung dazu steht in [HOSTING.md](HOSTING.md).
+
+## Schnellstart auf dem eigenen Laptop: ein Doppelklick
 
 **`Kartenspiel starten.bat`** doppelklicken. Das Skript
 
