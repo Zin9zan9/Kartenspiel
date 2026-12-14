@@ -92,3 +92,79 @@ def test_third_player_rejected():
         with client.websocket_connect("/ws/FULL") as c:
             c.send_json({"type": "join", "playerId": "3", "name": "C"})
             assert c.receive_json()["type"] == "error"
+
+
+def _two_players(client, code):
+    a = client.websocket_connect(f"/ws/{code}").__enter__()
+    b = client.websocket_connect(f"/ws/{code}").__enter__()
+    a.send_json({"type": "join", "playerId": code + "a", "name": "A"})
+    latest_state(a)
+    b.send_json({"type": "join", "playerId": code + "b", "name": "B"})
+    latest_state(a)
+    latest_state(b)
+    return a, b
+
+
+def test_only_owner_can_switch_game():
+    client = TestClient(app)
+    a, b = _two_players(client, "SWITCH")
+    b.send_json({"type": "switch_game", "game": "zwoelf"})
+    assert b.receive_json()["type"] == "error"
+    a.send_json({"type": "switch_game", "game": "zwoelf"})
+    sa, sb = latest_state(a), latest_state(b)
+    assert sa["game"] == sb["game"] == "zwoelf"
+    assert sa["phase"] == "reveal" and sa["names"] == ["A", "B"]
+    assert {g["key"] for g in sa["games"]} == {"kartenspiel", "zwoelf"}
+    a.close()
+    b.close()
+
+
+def test_full_zwoelf_game_via_websocket():
+    client = TestClient(app)
+    a, b = _two_players(client, "ZBOTS")
+    socks = [a, b]
+    a.send_json({"type": "switch_game", "game": "zwoelf"})
+    states = [latest_state(a), latest_state(b)]
+
+    def act(p, msg):
+        nonlocal states
+        socks[p].send_json(msg)
+        states = [latest_state(a), latest_state(b)]
+
+    for _ in range(20000):
+        s = states[0]
+        if s["gameOver"]:
+            break
+        if s["phase"] == "over":
+            act(0, {"type": "ready"})
+            act(1, {"type": "ready"})
+            continue
+        if s["phase"] == "reveal":
+            for p in (0, 1):
+                down = [i for i, c in enumerate(states[p]["grids"][p]) if c and not c["up"]]
+                if states[p]["revealed"][p] < 2:
+                    act(p, {"type": "reveal", "pos": down[0]})
+                    break
+            continue
+        p = s["current"]
+        me = states[p]
+        mine = me["grids"][p]
+        cells = [(i, c) for i, c in enumerate(mine) if c]
+        if me["phase"] == "draw":
+            act(p, {"type": "take_discard"} if me["discardTop"] <= 3 else {"type": "draw_deck"})
+            continue
+        # Platzieren: gegen die höchste offene Karte tauschen, wenn es sich lohnt
+        up = [(c["v"], i) for i, c in cells if c["up"]]
+        down = [i for i, c in cells if not c["up"]]
+        worst = max(up) if up else (None, None)
+        if up and worst[0] > me["holding"]:
+            act(p, {"type": "swap", "pos": worst[1]})
+        elif down and me["source"] == "deck":
+            act(p, {"type": "flip", "pos": down[0]})
+        else:
+            act(p, {"type": "swap", "pos": (down or [i for i, _ in cells])[0]})
+
+    assert states[0]["gameOver"]
+    assert max(states[0]["totals"]) >= 100
+    a.close()
+    b.close()

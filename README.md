@@ -1,13 +1,20 @@
-# Kartenspiel für zwei
+# Kartenspiele für zwei
 
-Ein kleines Echtzeit-Kartenspiel im Browser (Handy und Laptop). Die Regeln stehen in [REGELN.md](REGELN.md).
+Echtzeit-Kartenspiele im Browser (Handy und Laptop). Wer den Raum erstellt hat, wählt oben über „🎲“ das Spiel:
+
+| Spiel | Regeln |
+|---|---|
+| **Zumachen** (unser eigenes Spiel) | [REGELN.md](REGELN.md) |
+| **Zwölf** (12 Karten im Raster) | [REGELN-ZWOELF.md](REGELN-ZWOELF.md) |
 
 ## Aufbau
 
 ```
-server/game.py     Spielregeln und Spielablauf (reines Python, ohne Netzwerk)
-server/main.py     Webserver: Räume, WebSocket-Verbindungen
-static/            Webseite (HTML, CSS, JavaScript)
+server/game.py     Spiel „Zumachen“: Regeln und Ablauf (reines Python, ohne Netzwerk)
+server/zwoelf.py   Spiel „Zwölf“: Regeln und Ablauf
+server/main.py     Webserver: Räume, Spielwechsel, WebSocket-Verbindungen
+static/core.js     Gemeinsamer Rahmen im Browser: Lobby, Verbindung, Spielmenü
+static/kartenspiel.js, static/zwoelf.js   Anzeige und Bedienung der beiden Spiele
 tests/             automatische Tests (Regeln + ein komplettes Bot-Spiel)
 ```
 

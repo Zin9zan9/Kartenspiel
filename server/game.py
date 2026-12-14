@@ -281,6 +281,9 @@ class Round:
 
 @dataclass
 class Match:
+    KEY = "kartenspiel"
+    LABEL = "Zumachen"
+
     names: list[str] = field(default_factory=lambda: ["", ""])
     rounds_planned: int = DEFAULT_ROUNDS
     history: list[list[int]] = field(default_factory=list)  # Minuspunkte je Runde
@@ -293,6 +296,33 @@ class Match:
     @property
     def totals(self) -> list[int]:
         return [sum(r[p] for r in self.history) for p in (0, 1)]
+
+    @property
+    def started(self) -> bool:
+        return self.round is not None
+
+    def start(self) -> None:
+        self.start_round()
+
+    def handle(self, seat: int, msg: dict) -> None:
+        """Eine Nachricht vom Browser ausführen."""
+        kind = msg.get("type")
+        if kind == "draw_deck":
+            self.draw_deck(seat)
+        elif kind == "draw_discard":
+            self.draw_discard(seat, int(msg["cardId"]))
+        elif kind == "play":
+            self.play(seat, [int(i) for i in msg["cardIds"]])
+        elif kind == "close":
+            self.close(seat)
+        elif kind == "ready":
+            self.set_ready(seat)
+        elif kind == "new_game":
+            if not self.game_over:
+                raise GameError("Ein neues Spiel geht erst, wenn das aktuelle vorbei ist.")
+            self.new_game()
+        else:
+            raise GameError(f"Unbekannte Aktion: {kind}")
 
     @property
     def game_over(self) -> bool:
@@ -362,6 +392,7 @@ class Match:
         rnd = self.round
         opponent = 1 - player
         view = {
+            "game": self.KEY,
             "you": player,
             "names": self.names,
             "totals": self.totals,

@@ -118,14 +118,14 @@ header b { color: var(--text); letter-spacing: 2px; }
   border-radius: 8px;
 }
 
-#status {
+#status, #z-status, #wait {
   text-align: center;
   font-weight: 600;
   min-height: 1.4em;
 }
-#status.mine { color: var(--accent); }
+#status.mine, #z-status.mine { color: var(--accent); }
 
-#log {
+#log, #z-log {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -244,7 +244,7 @@ header b { color: var(--text); letter-spacing: 2px; }
 
 /* --- Rundenende ----------------------------------------------------------- */
 
-#overlay {
+#overlay, .modal {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, .6);
@@ -327,3 +327,76 @@ button.armed {
   animation: blink 1.2s ease-in-out infinite;
 }
 @keyframes blink { 50% { opacity: .75; } }
+
+/* --- Rahmen: Spielwahl ------------------------------------------------------ */
+
+.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+#round-info { font-size: .75rem; }
+.game-btn { background: rgba(0, 0, 0, .25); color: var(--text); }
+.game-btn.owner { background: rgba(255, 255, 255, .9); color: #111; }
+.game-view { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+#menu-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+#menu .dialog { display: flex; flex-direction: column; }
+
+/* --- Zwölf ------------------------------------------------------------------ */
+
+.z-grid {
+  --zw: min(16vw, 84px, 8.6dvh);   /* auch auf niedrigen Bildschirmen ganz sichtbar */
+  display: grid;
+  grid-template-columns: repeat(4, var(--zw));
+  gap: 6px;
+  justify-content: center;
+}
+.z-grid.small { --zw: min(8.5vw, 50px, 5.2dvh); gap: 4px; }
+.z-grid.tiny { --zw: min(9vw, 40px); gap: 3px; justify-content: flex-start; }
+.z-player { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.z-player.mine { margin-top: auto; }
+.z-name { color: var(--muted); font-size: .9rem; }
+
+#z-table {
+  --zw: min(15vw, 72px, 8dvh);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 4px 0;
+}
+#z-holding { width: var(--zw); aspect-ratio: 5 / 7; transition: transform .2s, opacity .2s; }
+#z-holding.empty { visibility: hidden; }
+#z-holding.thrown { transform: translateX(calc(var(--zw) + 20px)) rotate(6deg); opacity: .6; }
+
+.zcard {
+  position: relative;
+  width: var(--zw);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(var(--zw) * .12);
+  display: grid;
+  place-items: center;
+  user-select: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  transition: transform .12s;
+}
+/* Eigenes Design: eine Farbe (Violett), je höher der Wert, desto dunkler */
+.zcard.face {
+  background: color-mix(in srgb, #4c1d95 calc(var(--t) * 90%), #f5f3ff);
+  color: #2e1065;
+  border: 2px solid rgba(255, 255, 255, .8);
+}
+.zcard.face.dark { color: #f5f3ff; }
+.zcard.face.u .zv { text-decoration: underline; text-underline-offset: 3px; }  /* 6 und 9 unterscheidbar */
+.zcard .zv { font-size: calc(var(--zw) * .42); font-weight: 800; }
+.zcard .zc { position: absolute; top: 4%; left: 9%; font-size: calc(var(--zw) * .17); font-weight: 700; }
+.zcard.back {
+  background:
+    radial-gradient(circle at 50% 50%, #a78bfa 0 18%, transparent 19%),
+    repeating-linear-gradient(-45deg, #312e81 0 5px, #3730a3 5px 10px);
+  border: 3px solid #e0e7ff;
+  color: white;
+  font-weight: 700;
+}
+#z-deck span { text-shadow: 0 1px 2px #000; }
+.zcard.gone { background: transparent; border: 2px dashed rgba(255, 255, 255, .18); box-shadow: none; }
+.zcard.clickable { cursor: pointer; outline: 3px solid var(--accent); outline-offset: 1px; }
+.zcard.clickable:hover { transform: translateY(-3px); }
+.zcard.active { outline-color: var(--red); }
+#z-deck { background: repeating-linear-gradient(-45deg, #312e81 0 5px, #3730a3 5px 10px); font-size: 1.1rem; }

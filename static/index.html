@@ -37,11 +37,17 @@
   <main id="game" hidden>
     <header>
       <div class="room">Raum <b id="room-code"></b> <button id="btn-share" class="small">Link teilen</button></div>
-      <div id="round-info"></div>
+      <div class="header-right">
+        <button id="btn-game" class="small game-btn"></button>
+        <div id="round-info"></div>
+      </div>
     </header>
 
     <div id="scores"></div>
+    <div id="wait" class="status">Warte auf Mitspieler … Schick den Link!</div>
 
+    <!-- Spiel 1: Zumachen -->
+    <div id="g-kartenspiel" class="game-view" hidden>
     <section id="opponent">
       <div id="opp-name"></div>
       <div id="opp-cards" class="cards"></div>
@@ -74,7 +80,45 @@
         <button id="btn-close" class="danger">Zumachen</button>
       </div>
     </section>
+    </div>
+
+    <!-- Spiel 2: Zwölf -->
+    <div id="g-zwoelf" class="game-view" hidden>
+      <section class="z-player">
+        <div class="z-name" id="z-opp-name"></div>
+        <div class="z-grid small" id="z-opp-grid"></div>
+      </section>
+      <section id="z-table">
+        <div class="pile">
+          <div id="z-deck" class="zcard back"><span id="z-deck-count"></span></div>
+          <div class="label">Stapel</div>
+        </div>
+        <div class="pile">
+          <div id="z-holding"></div>
+          <div class="label" id="z-hold-label"></div>
+        </div>
+        <div class="pile">
+          <div id="z-discard"></div>
+          <div class="label" id="z-discard-label">Ablage</div>
+        </div>
+      </section>
+      <div id="z-status"></div>
+      <ul id="z-log"></ul>
+      <section class="z-player mine">
+        <div class="z-grid" id="z-my-grid"></div>
+        <div class="z-name" id="z-my-name"></div>
+      </section>
+    </div>
   </main>
+
+  <!-- Spielmenü (Raum-Ersteller) -->
+  <div id="menu" class="modal" hidden>
+    <div class="dialog">
+      <h2>Spiel wählen</h2>
+      <div id="menu-list"></div>
+      <button id="menu-close">Schließen</button>
+    </div>
+  </div>
 
   <!-- Rundenende -->
   <div id="overlay" hidden>
@@ -89,6 +133,8 @@
   <div id="conn" hidden>Verbindung unterbrochen – verbinde neu …</div>
   <div id="toast" hidden></div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/core.js"></script>
+  <script src="/static/kartenspiel.js"></script>
+  <script src="/static/zwoelf.js"></script>
 </body>
 </html>

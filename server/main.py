@@ -21,6 +21,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .game import GameError, Match
+from .zwoelf import ZMatch
+
+# Alle Spiele, die ein Raum spielen kann. Neues Spiel = hier eintragen.
+GAMES = {cls.KEY: cls for cls in (Match, ZMatch)}
+DEFAULT_GAME = Match.KEY
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
@@ -46,8 +51,8 @@ def health() -> dict:
 @dataclass
 class Room:
     code: str
-    player_ids: list[str] = field(default_factory=list)       # Platz 0 und 1
-    match: Match = field(default_factory=Match)
+    player_ids: list[str] = field(default_factory=list)       # Platz 0 (Ersteller) und 1
+    match: Match | ZMatch = field(default_factory=GAMES[DEFAULT_GAME])
     sockets: dict[WebSocket, int] = field(default_factory=dict)  # Verbindung -> Platz
     last_active: float = field(default_factory=time.time)
 
@@ -65,6 +70,8 @@ class Room:
             view["room"] = self.code
             view["connected"] = connected
             view["players"] = len(self.player_ids)
+            view["owner"] = OWNER_SEAT
+            view["games"] = [{"key": k, "label": cls.LABEL} for k, cls in GAMES.items()]
             try:
                 await ws.send_json({"type": "state", "state": view})
             except Exception:
@@ -92,30 +99,30 @@ def join(room: Room, player_id: str, name: str) -> int:
     else:
         raise GameError("Dieser Raum ist schon voll (2 Spieler).")
     room.match.names[seat] = name or f"Spieler {seat + 1}"
-    if len(room.player_ids) == 2 and room.match.round is None:
-        room.match.start_round()
+    if len(room.player_ids) == 2 and not room.match.started:
+        room.match.start()
     return seat
 
 
+OWNER_SEAT = 0   # wer den Raum erstellt hat (als Erster drin war), darf das Spiel wechseln
+
+
+def switch_game(room: Room, seat: int, key: str) -> None:
+    if seat != OWNER_SEAT:
+        raise GameError("Nur wer den Raum erstellt hat, kann das Spiel wechseln.")
+    if key not in GAMES:
+        raise GameError("Dieses Spiel gibt es nicht.")
+    names = room.match.names
+    room.match = GAMES[key](names=names)
+    if len(room.player_ids) == 2:
+        room.match.start()
+
+
 def handle(room: Room, seat: int, msg: dict) -> None:
-    m = room.match
-    kind = msg.get("type")
-    if kind == "draw_deck":
-        m.draw_deck(seat)
-    elif kind == "draw_discard":
-        m.draw_discard(seat, int(msg["cardId"]))
-    elif kind == "play":
-        m.play(seat, [int(i) for i in msg["cardIds"]])
-    elif kind == "close":
-        m.close(seat)
-    elif kind == "ready":
-        m.set_ready(seat)
-    elif kind == "new_game":
-        if not m.game_over:
-            raise GameError("Ein neues Spiel geht erst, wenn das aktuelle vorbei ist.")
-        m.new_game()
+    if msg.get("type") == "switch_game":
+        switch_game(room, seat, str(msg.get("game")))
     else:
-        raise GameError(f"Unbekannte Aktion: {kind}")
+        room.match.handle(seat, msg)
 
 
 @app.websocket("/ws/{code}")
